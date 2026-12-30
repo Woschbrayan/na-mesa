@@ -1,0 +1,142 @@
+/* Movimento. O fim do arquivo diz o que muda com menos movimento. */
+@keyframes surgir { from { opacity: 0; transform: translateY(10px); } }
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes sumir { to { opacity: 0; } }
+@keyframes tracar { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes pulinho { 0%, 55% { transform: scale(.9); } 75% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes tremer { 20% { transform: translateX(-6px) rotate(-3deg); } 40% { transform: translateX(6px) rotate(3deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+
+.sinal { flex: none; overflow: visible; animation: pulinho .7s both; }
+.sinal .fundo { fill: var(--verde); transform-origin: center; animation: aparecer .3s .25s both; }
+.sinal .aro { fill: none; stroke: var(--verde); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; transform-origin: center; rotate: -90deg; animation: tracar .45s ease-out both, fechar-aro .45s ease-out both; }
+@keyframes fechar-aro { from { transform: rotate(-270deg); } to { transform: rotate(0); } }
+.sinal .traco { fill: none; stroke: var(--branco); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; animation: tracar .28s .38s ease-out both; }
+.sinal .traco.dois { animation-delay: .55s; }
+.sinal.errado { animation: tremer .45s .6s; } .sinal.errado .fundo { fill: var(--vermelho); } .sinal.errado .aro { stroke: var(--vermelho); }
+
+.espera { overflow: visible; } .espera .tampa { transform-origin: 53px 46px; animation: abrir-tampa 1.6s ease-in-out infinite; } .espera .vapor path { stroke-dasharray: 22; animation: vapor 1.6s ease-in-out infinite; }
+@keyframes abrir-tampa { 0%, 18%, 100% { transform: none; } 45%, 75% { transform: rotate(26deg); } } @keyframes vapor { 0%, 30% { opacity: 0; stroke-dashoffset: -22; } 60% { opacity: 1; stroke-dashoffset: 0; } 85%, 100% { opacity: 0; stroke-dashoffset: 12; } }
+.carregando { animation: aparecer .3s .15s both; }
+.carregando p { font-weight: 500; }
+
+/* Botão trabalhando: o texto continua no lugar e o aro gira por cima. */
+[aria-busy=true].botao { position: relative; color: transparent; opacity: 1; cursor: progress; }
+[aria-busy=true].botao > * { visibility: hidden; }
+[aria-busy=true].botao::after { content: ''; position: absolute; width: 22px; height: 22px; border: 3px solid var(--preto); border-right-color: transparent; border-radius: 50%; animation: girar .7s linear infinite; }
+[aria-busy=true].botao:is(.preto, .perigo)::after, .pendencias [aria-busy=true].botao::after { border-color: var(--branco); border-right-color: transparent; }
+
+.avisos { position: fixed; inset: auto 0 calc(20px + env(safe-area-inset-bottom)); z-index: 20; display: grid; gap: 10px; justify-items: center; width: auto; height: auto; margin: 0; padding: 0 16px; border: 0; background: none; overflow: visible; pointer-events: none; }
+.avisos[popover]:not(:popover-open):empty { display: none; }
+.aviso { display: flex; align-items: center; gap: 13px; width: fit-content; max-width: min(100%, 440px); padding: 12px 18px 12px 13px; border-radius: 14px; background: var(--preto); color: var(--branco); font-weight: 500; box-shadow: 0 8px 28px rgb(23 19 15 / .3); pointer-events: auto; animation: subir .32s cubic-bezier(.2, 1.3, .5, 1) both; }
+.aviso.saindo { animation: sumir .2s both; }
+.aviso p { min-width: 0; overflow-wrap: anywhere; } .aviso strong { display: block; font-weight: 600; color: var(--amarelo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aviso .fundo { fill: #2f9b54; } .aviso .aro { stroke: #2f9b54; } .aviso .errado .fundo { fill: #d8423a; } .aviso .errado .aro { stroke: #d8423a; }
+.aviso.recado p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@keyframes subir { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+/* No celular e no chat o rodapé tem menu, sacola ou campo de escrever: o aviso desce do alto. */
+@media (max-width: 860px) { .avisos { inset: calc(12px + env(safe-area-inset-top)) 0 auto; } .aviso { animation-name: descer-aviso; } }
+body:has(.escrever) .avisos { inset: calc(12px + env(safe-area-inset-top)) 0 auto; }
+@keyframes descer-aviso { from { opacity: 0; transform: translateY(-24px) scale(.94); } }
+.balao-aviso { display: inline-flex; gap: 4px; align-items: center; justify-content: center; flex: none; width: 40px; height: 30px; border-radius: 12px 12px 12px 3px; background: var(--laranja); }
+.balao-aviso i { width: 6px; height: 6px; border-radius: 50%; background: var(--preto); animation: pontinho 1.1s infinite; } .balao-aviso i:nth-child(2) { animation-delay: .15s; } .balao-aviso i:nth-child(3) { animation-delay: .3s; }
+@keyframes pontinho { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+.janela[open] { animation: folha .3s cubic-bezier(.2, .9, .3, 1); } .janela[open]::backdrop, .momento[open]::backdrop { animation: aparecer .25s; }
+.janela.saindo { animation: folha-sai .16s ease-in both; } .janela.saindo::backdrop, .momento.saindo::backdrop { animation: sumir .16s both; }
+@keyframes folha { from { transform: translateY(60px); opacity: 0; } } @keyframes folha-sai { to { transform: translateY(60px); opacity: 0; } }
+
+.momento { width: 100%; max-width: none; height: var(--tela); max-height: none; margin: 0; padding: 24px; border: 0; background: var(--laranja); color: var(--preto); text-align: center; }
+.momento[open] { display: grid; align-content: center; justify-items: center; gap: 14px; animation: abrir-circulo .5s cubic-bezier(.3, .8, .3, 1); }
+.momento.saindo { animation: sumir .25s both; }
+.momento.errado { background: var(--branco); }
+@keyframes abrir-circulo { from { clip-path: circle(0 at 50% 45%); } to { clip-path: circle(120% at 50% 45%); } }
+.momento h2 { margin-top: 18px; font-size: clamp(2.3rem, 9vw, 3.6rem); animation: surgir .4s .45s both; } .momento p { max-width: 32ch; font-size: 1.15rem; font-weight: 500; animation: surgir .4s .55s both; }
+.momento .botao { margin-top: 14px; animation: surgir .4s .7s both; } .momento.certo .botao { background: none; }
+.momento-sinal { position: relative; display: grid; place-items: center; }
+.momento.certo .fundo { fill: var(--preto); } .momento.certo .aro { stroke: var(--preto); } .momento.certo .traco { stroke: var(--amarelo); }
+.raios { position: absolute; inset: 0; } .raios i { position: absolute; top: calc(50% - 4px); left: calc(50% - 4px); width: 8px; height: 8px; border-radius: 3px; background: var(--amarelo); animation: raio .75s .5s ease-out both; --a: calc(var(--n) * 30deg); }
+.raios i:nth-child(3n) { background: var(--branco); } .raios i:nth-child(3n + 1) { background: var(--preto); }
+@keyframes raio { from { transform: rotate(var(--a)) translateX(50px) scale(0); opacity: 1; } 60% { opacity: 1; } to { transform: rotate(var(--a)) translateX(124px) scale(1.2) rotate(120deg); opacity: 0; } }
+
+/* Páginas e listas */
+main:not(.casa > main) { animation: surgir .32s ease-out backwards; }
+.aviso-erro { display: flex; align-items: center; gap: 11px; animation: tremer .4s; }
+.faixa, .pendencias > *, .barra-sacola { animation: surgir .3s backwards; }
+.barra-sacola .conta { animation: pulo .3s; } @keyframes pulo { 40% { transform: scale(1.35); } }
+:is(.itens, .lista-restaurantes, .placas, .itens-painel, .linhas-pedido) > li { animation: surgir .35s backwards; }
+:is(.itens, .lista-restaurantes, .placas) > li:nth-child(2) { animation-delay: .04s; } :is(.itens, .lista-restaurantes, .placas) > li:nth-child(3) { animation-delay: .08s; } :is(.itens, .lista-restaurantes, .placas) > li:nth-child(4) { animation-delay: .12s; } :is(.itens, .lista-restaurantes, .placas) > li:nth-child(n + 5) { animation-delay: .16s; }
+.numeros > div { animation: surgir .35s backwards; } .numeros > div:nth-child(2) { animation-delay: .05s; } .numeros > div:nth-child(3) { animation-delay: .1s; } .numeros > div:nth-child(n + 4) { animation-delay: .15s; }
+.por-hora i { transform-origin: left; animation: crescer .6s cubic-bezier(.2, .8, .3, 1) backwards; } @keyframes crescer { from { transform: scaleX(0); } }
+.quadro .cartao { animation: chegar .45s cubic-bezier(.2, 1.2, .4, 1) backwards; } .quadro .novo .cartao { animation: chegar .45s cubic-bezier(.2, 1.2, .4, 1) backwards, destaque 1.8s .3s; }
+@keyframes chegar { from { opacity: 0; transform: translateY(-14px) scale(.96); } } @keyframes destaque { 0%, 60% { box-shadow: 0 0 0 4px var(--laranja); } }
+.quadro .cartao.atrasado time { animation: chamar 1.6s 3; } @keyframes chamar { 50% { transform: scale(1.1); } }
+.pendencias svg { transform-origin: 50% 0; animation: badalar 1.4s 4; } @keyframes badalar { 0%, 60%, 100% { transform: none; } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-16deg); } }
+.botao, .item, .placas button, .lista-restaurantes a, .atalhos button { transition: background-color .15s, border-color .15s, transform .12s; }
+.botao:active:not(:disabled), .atalhos button:active { transform: scale(.97); }
+.lista-restaurantes img, .item img { transition: transform .35s; } .lista-restaurantes a { overflow: hidden; }
+@media (hover: hover) { .lista-restaurantes a:hover img { transform: scale(1.05); } .item:hover:not(:disabled) img { transform: scale(1.04); } }
+.topo-inicio + .toldo, .topo-cardapio + .toldo { transform-origin: top; animation: desenrolar .5s cubic-bezier(.3, 1.4, .5, 1) backwards; } @keyframes desenrolar { from { transform: scaleY(0); } }
+.selo.aberto::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: currentColor; animation: respirar 1.8s infinite; } @keyframes respirar { 50% { opacity: .3; } }
+.estrelas .cheia svg { animation: pulo .35s; }
+.linha-tempo li { animation: surgir .5s backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+
+/* Enquanto o cardápio não chega, o desenho dele já está na tela. */
+.esqueleto i { display: block; border-radius: var(--raio); background: linear-gradient(100deg, #ebe8e4 40%, #f8f6f4 50%, #ebe8e4 60%) 0 0 / 300% 100%; animation: brilho 1.3s linear infinite; }
+@keyframes brilho { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.esqueleto .topo-cardapio i { background: rgb(23 19 15 / .14); animation: respirar 1.3s infinite; }
+.esqueleto li { display: flex; gap: 16px; padding: 16px 0; } .esqueleto li div { flex: 1; display: grid; gap: 9px; align-content: center; } .esqueleto li > i { width: 116px; height: 96px; flex: none; }
+
+/* Andamento do pedido */
+.andamento { padding: 18px; border: 1.5px solid var(--linha); border-radius: 16px; transition: border-color .4s, background-color .4s; }
+.andamento.preparando, .andamento.pronto { border-color: var(--preto); } .andamento.pronto { background: #fff6dc; }
+.agora-topo { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: center; }
+.agora-topo > div { display: grid; gap: 4px; animation: surgir .4s .1s backwards; } .agora-topo h2 { font-size: 1.9rem; }
+.agora-topo .setor { font-weight: 600; color: var(--cinza); }
+.palco { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: var(--laranja-fundo); animation: palco .5s cubic-bezier(.2, 1.4, .4, 1) backwards; } .pronto .palco { background: var(--branco); }
+@keyframes palco { from { transform: scale(.6); opacity: 0; } }
+.cena { width: 78%; overflow: visible; }
+.cena g, .cena path, .cena circle { transform-box: fill-box; }
+.cena-pagar .moeda { animation: cair 1.9s infinite; } @keyframes cair { 0% { transform: translateY(-12px); opacity: 0; } 25% { opacity: 1; } 55% { transform: translateY(8px); opacity: 1; } 75%, 100% { transform: translateY(34px); opacity: 0; } }
+.pulsa, .luz { animation: respirar 1.2s infinite; }
+.cena-novo .papel { animation: imprimir 3s infinite; } @keyframes imprimir { 0% { transform: translateY(-34px); } 45%, 85% { transform: none; } 100% { transform: none; opacity: 0; } }
+.cena-novo .linha { stroke-dasharray: 100; animation: escrever 3s infinite; } .cena-novo .l2 { animation-name: escrever2; }
+@keyframes escrever { 0%, 40% { stroke-dashoffset: 100; } 55%, 100% { stroke-dashoffset: 0; } } @keyframes escrever2 { 0%, 55% { stroke-dashoffset: 100; } 70%, 100% { stroke-dashoffset: 0; } }
+.fumaca path { animation: subir-fumaca 1.8s infinite; } .fumaca path:nth-child(2) { animation-delay: .4s; } .fumaca path:nth-child(3) { animation-delay: .8s; }
+@keyframes subir-fumaca { 0% { transform: translateY(8px); opacity: 0; } 40% { opacity: .75; } 100% { transform: translateY(-10px); opacity: 0; } }
+.frigideira { transform-origin: 90% 80%; animation: sacudir 1.4s infinite; } @keyframes sacudir { 0%, 55%, 100% { transform: none; } 15% { transform: rotate(4deg); } 28% { transform: rotate(-7deg) translateY(-3px); } }
+.comida { animation: pular 1.4s infinite; } .comida.c2 { animation-name: pular2; }
+@keyframes pular { 0%, 20%, 78%, 100% { transform: none; } 48% { transform: translateY(-30px) rotate(180deg); } } @keyframes pular2 { 0%, 24%, 84%, 100% { transform: none; } 54% { transform: translateY(-22px) rotate(-180deg); } }
+.chamas path { transform-origin: 50% 100%; animation: chama .5s infinite alternate; } .chamas path:nth-child(2) { animation-duration: .38s; } @keyframes chama { from { transform: scaleY(.75); } to { transform: scaleY(1.12) skewX(4deg); } }
+.liquido { animation: encher 4s infinite; } .liquido path { animation: onda 1.6s linear infinite; } @keyframes onda { from { transform: translateX(-20px); } to { transform: translateX(20px); } }
+@keyframes encher { 0% { transform: translateY(52px); } 60%, 92% { transform: none; } 100% { transform: translateY(52px); } }
+.gelo { animation: boiar 4s infinite; } .gelo.g2 { animation-name: boiar2; } @keyframes boiar { 0%, 100% { transform: translateY(32px); } 60%, 92% { transform: translateY(-2px); } 76% { transform: translateY(2px) rotate(8deg); } } @keyframes boiar2 { 0%, 100% { transform: translateY(26px); } 60%, 92% { transform: translateY(2px); } 76% { transform: translateY(-3px) rotate(-8deg); } }
+.bolha { animation: borbulhar 1.5s infinite; } .bolha.b2 { animation-delay: .5s; } .bolha.b3 { animation-delay: .9s; } @keyframes borbulhar { from { transform: none; opacity: 0; } 30% { opacity: .9; } to { transform: translateY(-30px); opacity: 0; } }
+.sineta { transform-origin: 50% 100%; animation: tocar 1.5s infinite; } @keyframes tocar { 0%, 50%, 100% { transform: none; } 8%, 24% { transform: rotate(7deg); } 16%, 32% { transform: rotate(-7deg); } }
+.ondas path { animation: onda-som 1.5s infinite; } @keyframes onda-som { 0%, 60%, 100% { opacity: 0; } 15%, 35% { opacity: 1; } }
+.cena-entregue .visto { stroke-dasharray: 100; animation: tracar .5s .4s ease-out both; } .cena-entregue .prato { animation: pulinho .6s; transform-origin: center; }
+.brilhos path { transform-origin: center; animation: piscar 1.8s infinite; } .brilhos path:nth-child(2) { animation-delay: .7s; } @keyframes piscar { 0%, 100% { transform: scale(.3); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
+
+/* O trecho em que o pedido está agora anda; o que já passou fica preto. */
+.andamento li + li::before { background: linear-gradient(var(--preto), var(--preto)) 0 / 0 100% no-repeat, var(--linha); transition: background-size .7s ease-out; }
+.andamento li.feito + li::before { background: linear-gradient(var(--preto), var(--preto)) 0 / 100% 100% no-repeat, var(--linha); }
+.andamento li.agora + li::before { background: repeating-linear-gradient(90deg, var(--laranja) 0 9px, #ffd9c0 9px 18px); animation: esteira .7s linear infinite; } @keyframes esteira { to { background-position-x: 18px; } }
+.andamento .agora i::after { content: ''; position: absolute; inset: -4px; border: 3px solid var(--laranja); border-radius: 50%; animation: eco 1.6s ease-out infinite; } @keyframes eco { from { transform: scale(1); opacity: .9; } to { transform: scale(1.75); opacity: 0; } }
+.andamento .feito i svg { animation: pulinho .45s; }
+.tempo { display: grid; gap: 7px; margin-top: 6px; } .tempo > span { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-weight: 500; }
+.tempo-barra { height: 8px; border-radius: 99px; background: #eeeae5; overflow: hidden; } .tempo-barra i { display: block; height: 100%; border-radius: 99px; background: var(--laranja); transition: width 1s linear; }
+.pagar-topo { display: grid; gap: 10px; justify-items: center; text-align: center; } .pagar-topo .palco { width: 124px; }
+.relogio { font: 700 2.2rem/1 var(--cond); font-variant-numeric: tabular-nums; } .relogio.pouco { color: var(--vermelho); animation: chamar 1s infinite; }
+.fim-triste { justify-items: center; text-align: center; }
+@media (max-width: 420px) { .andamento li { font-size: .86rem; } }
+@media (max-width: 360px) { .agora-topo { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; } .andamento { padding: 14px; } }
+
+/* Menos movimento (aparelho com "reduzir movimento", ou a pessoa pediu no rodapé): nada atravessa a tela nem dá zoom.
+   Ficam os desenhos pequenos, que informam: visto, erro, carregando, etapa do pedido, digitando. */
+:root[data-mov=menos] { scroll-behavior: auto; }
+:root[data-mov=menos] :is(main, .casa > main > *, .faixa, .pendencias > *, .barra-sacola, li, .numeros > div, .toldo, .cartao, .por-hora i, .agora-topo > div, .palco, .bolha-grande, .inicio-chat, .foto-escolhida, .identificar, .aviso-chat, .sem-sinal) { animation: none; }
+:root[data-mov=menos] :is(.janela, .momento, .momento h2, .momento p, .momento .botao, .aviso, .balao) { animation-name: aparecer; }
+:root[data-mov=menos] :is(.janela, .momento, .aviso).saindo { animation-name: sumir; }
+:root[data-mov=menos] .raios { display: none; }
+:root[data-mov=menos] :is(.item, .lista-restaurantes a):hover img { transform: none; }
+@media print { .avisos { display: none; } * { animation: none !important; } }

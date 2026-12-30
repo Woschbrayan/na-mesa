@@ -1,0 +1,49 @@
+{
+  "name": "na-mesa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env server/index.ts",
+    "dev:celular": "HOST=0.0.0.0 tsx watch --env-file-if-exists=.env server/index.ts",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build",
+    "start": "NODE_ENV=production tsx --env-file-if-exists=.env server/index.ts",
+    "test": "NODE_ENV=test DATABASE_URL=postgres://localhost/na_mesa_test tsx --test server/tests/*.test.ts",
+    "db:criar": "for b in na_mesa na_mesa_test na_mesa_test_mp na_mesa_test_rec na_mesa_test_iso na_mesa_test_contas na_mesa_test_conversa; do createdb $b || true; done",
+    "admin": "tsx --env-file-if-exists=.env server/tornar-admin.ts",
+    "db:turno": "tsx --env-file-if-exists=.env server/turno.ts",
+    "db:demo": "tsx --env-file-if-exists=.env server/demo.ts"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "lucide-react": "^1.94.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.10",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "vite": "^8.4.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

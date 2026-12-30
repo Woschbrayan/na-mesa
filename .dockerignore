@@ -1,0 +1,9 @@
+node_modules
+dist
+uploads
+.env
+*.env
+backups
+.DS_Store
+acesso-publicado.txt
+*.dump

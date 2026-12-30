@@ -1,0 +1,32 @@
+# Sobe o sistema e o banco isolados: docker compose --env-file .env -f deploy/docker-compose.yml up -d --build
+name: na-mesa
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: na_mesa
+      POSTGRES_DB: na_mesa
+      POSTGRES_PASSWORD: ${DB_SENHA:?Defina DB_SENHA no .env}
+    volumes: [banco:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U na_mesa]
+      interval: 5s
+      retries: 20
+  app:
+    build: ..
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgres://na_mesa:${DB_SENHA}@db/na_mesa
+      HOST: 0.0.0.0
+      PORT: 5210
+    # Só o nginx deste servidor alcança o sistema.
+    ports: ["127.0.0.1:5210:5210"]
+    volumes: [fotos:/app/uploads]
+    mem_limit: 700m
+volumes:
+  banco:
+  fotos:
